@@ -1,0 +1,28 @@
+name: Publish Android APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[1-9][0-9]{0,8}$ ]]
+          test -s HelloWorld.apk
+          gh release create "$RELEASE_TAG" HelloWorld.apk \
+            --verify-tag --latest --generate-notes --title "Hello World $RELEASE_TAG"
